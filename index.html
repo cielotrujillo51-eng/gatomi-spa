@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gatomi — SPA Completa</title>
+  <style>
+    :root{
+      --bg:#fdf6f0; --card:#ffffff; --accent:#e4572e; --muted:#6b7280;
+      --text:#111; --radius:14px;
+    }
+    body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1100px;margin:20px auto;padding:12px}
+    .card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    h1{margin:0 0 12px;font-size:26px;color:var(--accent)}
+    h2{color:var(--accent);margin-top:18px}
+    h3{margin-top:14px}
+    .form-group{margin-bottom:12px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;box-sizing:border-box}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+    .btn-ghost{background:transparent;border:2px solid var(--accent);color:var(--accent);padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer}
+    .msg{padding:8px;margin-bottom:12px;border-radius:8px;font-size:14px;display:none}
+    .msg.error{background:#ffecec;color:#9b1e00}
+    .msg.ok{background:#e8fff0;color:#026d26}
+    .app{display:flex;gap:18px;min-height:80vh}
+    .sidebar{width:260px;flex-shrink:0}
+    .nav a{display:block;padding:10px;border-radius:8px;text-decoration:none;color:var(--text);margin:6px 0;font-weight:700}
+    .nav a.active{background:#fff2ea;color:var(--accent)}
+    .content-card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.04)}
+    #menuToggle{display:none;cursor:pointer;background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border-bottom:1px solid #eee;padding:8px;text-align:left}
+    th{background:#fff2ea;color:var(--accent)}
+    .actions button{margin-right:6px}
+    .small-muted{color:var(--muted);font-size:13px}
+    .edit-panel{background:#fff2ea;border-radius:8px;padding:12px;margin-top:12px}
+    .toast-wrap{position:fixed;top:18px;right:18px;z-index:9999}
+    .toast{padding:10px 14px;border-radius:8px;margin-bottom:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-weight:600}
+    .toast.ok{background:#e8fff0;color:#026d26}
+    .toast.error{background:#ffecec;color:#9b1e00}
+    @media (max-width:900px){
+      .app{flex-direction:column}
+      .sidebar{width:100%}
+      .nav{display:flex;flex-wrap:wrap;gap:8px}
+      .nav a{flex:1;text-align:center}
+    }
+    @media (max-width:600px){
+      .sidebar{display:none}
+      #menuToggle{display:inline-block;margin-bottom:12px}
+      .app{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="loginView" class="card">
+    <h1>Iniciar Sesión</h1>
+    <div id="loginMsg" class="msg"></div>
+
+    <div class="form-group">
+      <label for="loginId">Usuario o correo</label>
+      <input id="loginId" type="text" placeholder="usuario o correo" />
+    </div>
+    <div class="form-group">
+      <label for="loginPass">Contraseña</label>
+      <input id="loginPass" type="password" placeholder="contraseña" />
+    </div>
+    <button id="btnLogin" class="btn">Ingresar</button>
+
+    <p style="margin-top:12px">¿No tienes cuenta?
+      <button id="gotoRegister" class="btn-ghost">Crear cuenta</button>
+    </p>
+    <p class="small-muted">Si eres nuevo, regístrate y luego inicia sesión.</p>
+  </section>
+
+  <!-- REGISTRO -->
+  <section id="registerView" class="card" style="display:none">
+    <h1>Registro</h1>
+    <div id="regMsg" class="msg"></div>
+
+    <div class="form-group">
+      <label for="regUser">Usuario</label>
+      <input id="regUser" type="text" placeholder="ej. juan123">
+    </div>
+    <div class="form-group">
+      <label for="regEmail">Correo</label>
+      <input id="regEmail" type="email" placeholder="ej. correo@ejemplo.com">
+    </div>
+    <div class="form-group">
+      <label for="regPass">Contraseña</label>
+      <input id="regPass" type="password" placeholder="contraseña">
+    </div>
+
+    <button id="btnRegister" class="btn">Registrar</button>
+    <button id="gotoLogin" class="btn-ghost" style="margin-top:10px">Volver al login</button>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboardView" style="display:none">
+    <button id="menuToggle">☰ Menú</button>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="card">
+          <h2 style="margin:0;color:var(--accent)">🐱 Gatomi</h2>
+          <nav class="nav">
+            <a href="#/dashboard" data-page="dashboard">📋 Panel</a>
+            <a href="#/inicio" data-page="inicio">🏠 Inicio</a>
+            <a href="#/requisitos" data-page="requisitos">📘 Requisitos</a>
+            <a href="#/proscontras" data-page="proscontras">✔ Pros y Contras</a>
+            <a href="#/razas" data-page="razas">🐾 Razas</a>
+            <a href="#/salud" data-page="salud">❤️ Enfermedades</a>
+            <a href="#/consejos" data-page="consejos">🎮 Consejos</a>
+            <a href="#/adopcion" data-page="adopcion">🐱 Adopción</a>
+            <a href="#/usuarios" data-page="usuarios">👥 Usuarios</a>
+          </nav>
+          <button id="btnLogout" class="btn-ghost" style="margin-top:10px">Cerrar sesión</button>
+        </div>
+      </aside>
+
+      <main style="flex:1">
+        <div id="pageContainer" class="content-card"></div>
+      </main>
+    </div>
+  </section>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap" aria-hidden="true"></div>
+
+<script>
+/* ---------- helpers ---------- */
+const STORAGE_KEY = 'gatomi_users';
+const CURRENT_KEY = 'gatomi_current';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function show(el){ if(el) el.style.display = ''; }
+function hide(el){ if(el) el.style.display = 'none'; }
+function load(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+function save(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+function toast(text, type='ok', ms=3000){
+  const wrap = $('#toastWrap');
+  const t = document.createElement('div'); t.className = 'toast ' + (type==='ok'?'ok':'error');
+  t.textContent = text; wrap.appendChild(t);
+  setTimeout(()=> { t.style.opacity = '0'; t.style.transform='translateX(20px)'; }, ms-250);
+  setTimeout(()=> wrap.removeChild(t), ms+100);
+}
+
+/* ---------- auth ---------- */
+function register(email, username, pass){
+  email = (email||'').trim(); username = (username||'').trim();
+  if(!email || !username || !pass) return {ok:false, msg:'Completa todos los campos'};
+  if(!/@/.test(email)) return {ok:false, msg:'Correo inválido'};
+  const users = load();
+  if(users.some(u => (u.email||'').toLowerCase() === email.toLowerCase())) return {ok:false,msg:'Correo ya registrado'};
+  if(users.some(u => (u.username||'').toLowerCase() === username.toLowerCase())) return {ok:false,msg:'Usuario ya existe'};
+  users.push({ id: Date.now(), email, username, password: pass });
+  save(users);
+  return {ok:true};
+}
+function login(id, pass){
+  id = (id||'').trim(); if(!id || !pass) return {ok:false, msg:'Completa usuario y contraseña'};
+  const users = load();
+  const idLower = id.toLowerCase();
+  const u = users.find(x => (x.username && x.username.toLowerCase() === idLower) || (x.email && x.email.toLowerCase() === idLower));
+  if(!u) return {ok:false, msg:'No registrado'};
+  if(u.password !== pass) return {ok:false, msg:'Contraseña incorrecta'};
+  localStorage.setItem(CURRENT_KEY, u.id);
+  return {ok:true};
+}
+function currentUser(){ const id = localStorage.getItem(CURRENT_KEY); return id ? load().find(u=>u.id==id) || null : null; }
+function logout(){ localStorage.removeItem(CURRENT_KEY); }
+
+/* ---------- UI events: login/register/logout ---------- */
+$('#btnLogin').addEventListener('click', ()=>{
+  const id = $('#loginId').value;
+  const pass = $('#loginPass').value;
+  const r = login(id, pass);
+  const el = $('#loginMsg');
+  if(!r.ok){ el.className='msg error'; el.textContent=r.msg; show(el); setTimeout(()=>hide(el),3000); return; }
+  showDashboard();
+  toast('Has iniciado sesión', 'ok');
+});
+
+$('#gotoRegister').addEventListener('click', ()=>{ hide($('#loginView')); show($('#registerView')); });
+$('#gotoLogin').addEventListener('click', ()=>{ hide($('#registerView')); show($('#loginView')); });
+
+$('#btnRegister').addEventListener('click', ()=>{
+  const user = $('#regUser').value;
+  const email = $('#regEmail').value;
+  const pass = $('#regPass').value;
+  const res = register(email, user, pass);
+  const el = $('#regMsg');
+  if(!res.ok){ el.className='msg error'; el.textContent=res.msg; show(el); setTimeout(()=>hide(el),3000); return; }
+  hide($('#registerView')); show($('#loginView'));
+  $('#regUser').value=''; $('#regEmail').value=''; $('#regPass').value='';
+  $('#loginMsg').className='msg ok'; $('#loginMsg').textContent='Registrado con éxito, inicia sesión'; show($('#loginMsg')); setTimeout(()=>hide($('#loginMsg')),3000);
+  toast('Usuario registrado', 'ok');
+});
+
+$('#btnLogout').addEventListener('click', ()=>{
+  logout();
+  hide($('#dashboardView'));
+  show($('#loginView'));
+  toast('Sesión cerrada', 'ok');
+});
+
+/* ---------- full texts (exactos) ---------- */
+const pages = {
+  dashboard: `<h1>Panel</h1><p>Bienvenido al panel. Usa el menú para navegar por la guía y gestionar usuarios.</p>`,
+  inicio: `<h1>Inicio</h1>
+<p>Los gatos son animales maravillosos: independientes, curiosos y cariñosos. Adoptar o cuidar uno implica mucho más que darles comida y agua; se trata de brindarles bienestar físico y emocional. En esta guía encontrarás todo lo que necesitas saber sobre cómo cuidar un gato, los requisitos básicos, pros y contras, enfermedades comunes, razas y consejos prácticos.</p>`,
+  requisitos: `<h1>🏡 Requisitos Básicos para Cuidar un Gato</h1>
+<p>Antes de llevar un gato a casa, asegúrate de contar con lo necesario:</p>
+<h3>1. Espacio seguro para gatos</h3>
+<p>Protege ventanas y balcones para evitar caídas.</p>
+<p>Retira plantas tóxicas como lirios o azaleas.</p>
+<p>Esconde cables eléctricos y objetos peligrosos.</p>
+<h3>2. Alimentación adecuada</h3>
+<p>Pienso o croquetas de buena calidad, adaptadas a la edad y condición del gato.</p>
+<p>Agua limpia y fresca siempre disponible.</p>
+<p>Evita darles comida humana (chocolate, cebolla, uvas, huesos).</p>
+<h3>3. Higiene diaria</h3>
+<p>Arenero limpio y con arena adecuada.</p>
+<p>Cepillado frecuente para reducir bolas de pelo.</p>
+<p>Corte de uñas cada 2–4 semanas.</p>
+<h3>4. Atención veterinaria</h3>
+<p>Vacunas esenciales (rabia, panleucopenia, calicivirus, rinotraqueítis).</p>
+<p>Desparasitación periódica.</p>
+<p>Esterilización/castración recomendada.</p>
+<p>Revisiones médicas anuales.</p>
+<h3>5. Cariño y estimulación</h3>
+<p>Juguetes interactivos para liberar energía.</p>
+<p>Rascadores para uñas y juego.</p>
+<p>Momentos de afecto y compañía.</p>`,
+  proscontras: `<h1>🌟 Pros y Contras de Tener un Gato</h1>
+<h3>✔ Ventajas</h3>
+<ul>
+<li>Son compañeros afectuosos.</li>
+<li>No requieren paseos diarios.</li>
+<li>Son limpios e higiénicos.</li>
+<li>Reducen el estrés con su ronroneo.</li>
+<li>Se adaptan a distintos estilos de vida.</li>
+</ul>
+<h3>❌ Desventajas</h3>
+<ul>
+<li>Pueden ser territoriales con otros animales.</li>
+<li>Requieren limpieza constante del arenero.</li>
+<li>Sueltan pelo, sobre todo en la muda.</li>
+<li>Gastos veterinarios pueden ser altos.</li>
+<li>Algunos pueden arañar muebles si no tienen rascadores.</li>
+</ul>`,
+  razas: `<h1>🐾 Razas de Gatos Más Populares</h1>
+<p>Aunque muchos gatos son mestizos (criollos), estas son algunas de las razas más conocidas:</p>
+<ul>
+<li><b>Siamés</b>: cariñoso y comunicativo.</li>
+<li><b>Persa</b>: tranquilo, con abundante pelaje.</li>
+<li><b>Maine Coon</b>: grande y juguetón.</li>
+<li><b>Bengalí</b>: activo, con aspecto salvaje.</li>
+<li><b>British Shorthair</b>: calmado y robusto.</li>
+<li><b>Esfinge (Sphynx)</b>: sin pelo, necesita cuidados especiales de piel.</li>
+<li><b>Ragdoll</b>: dócil y extremadamente cariñoso.</li>
+</ul>`,
+  salud: `<h1>🏥 Enfermedades Comunes en Gatos</h1>
+<p>Los gatos pueden enfermarse si no reciben los cuidados adecuados. Algunas de las enfermedades más frecuentes son:</p>
+<ul>
+<li><b>Leucemia felina (FeLV)</b>: afecta el sistema inmune.</li>
+<li><b>Inmunodeficiencia felina (FIV)</b>: no se contagia a humanos.</li>
+<li><b>Rinotraqueítis viral</b>: provoca estornudos y secreción nasal.</li>
+<li><b>Insuficiencia renal crónica</b>: común en gatos mayores.</li>
+<li><b>Diabetes felina</b>: relacionada con obesidad.</li>
+<li><b>Parásitos</b>: pulgas, garrapatas, lombrices.</li>
+<li><b>Obesidad</b>: muy frecuente en gatos sedentarios.</li>
+</ul>
+<p><b>👉 Consejo:</b> las visitas periódicas al veterinario son la mejor forma de prevenir y detectar estas enfermedades a tiempo.</p>`,
+  consejos: `<h1>🎮 Consejos para el Bienestar de tu Gato</h1>
+<ul>
+<li>Instala rascadores en casa.</li>
+<li>Ofrécele cajas, túneles y escondites para explorar.</li>
+<li>Juega con él todos los días para evitar el estrés.</li>
+<li>Mantén una rutina estable, ya que los gatos son animales de hábitos.</li>
+<li>Dedícale tiempo y afecto: un gato querido será más feliz y equilibrado.</li>
+</ul>`,
+  adopcion: `<h1>🐱 Adopción Responsable</h1>
+<p>Cada año miles de gatos son abandonados. Adoptar es un acto de amor y compromiso:</p>
+<ul>
+<li>Evalúa si tienes el tiempo y los recursos para cuidarlo.</li>
+<li>Considera adoptar gatos adultos, no solo gatitos.</li>
+<li>Pregunta por su historia médica y vacunas.</li>
+<li>Adopta en refugios o fundaciones, no compres.</li>
+</ul>
+<p>Al adoptar un gato, le das una segunda oportunidad de vida y ganas un amigo fiel.</p>`,
+  usuarios: `<h1>👥 Gestión de Usuarios</h1>
+<p>Lista de todas las cuentas registradas:</p>
+<div id="usuariosTable"></div>`
+};
+
+/* ---------- router ---------- */
+function renderPage(page){
+  const html = pages[page] || '<h1>Página no encontrada</h1>';
+  $('#pageContainer').innerHTML = html;
+  if(page==='usuarios') renderUsuarios();
+  $$('.nav a').forEach(a => a.classList.toggle('active', a.dataset.page===page));
+}
+window.addEventListener('hashchange', ()=>{
+  const page = (location.hash.split('/')[1] || 'dashboard');
+  renderPage(page);
+});
+
+/* ---------- dashboard ---------- */
+function showDashboard(){
+  hide($('#loginView')); hide($('#registerView')); show($('#dashboardView'));
+  renderPage(location.hash.split('/')[1] || 'dashboard');
+}
+
+/* ---------- usuarios CRUD ---------- */
+function renderUsuarios(){
+  const arr = load();
+  let html = '<table><thead><tr><th>Email</th><th>Usuario</th><th>Acciones</th></tr></thead><tbody>';
+  if(arr.length===0){ html+='<tr><td colspan="3">Sin usuarios</td></tr>'; }
+  else{
+    for(const u of arr){
+      html += `<tr>
+        <td>${escapeHtml(u.email)}</td>
+        <td>${escapeHtml(u.username)}</td>
+        <td class="actions">
+          <button class="btn-ghost" onclick="editUser(${u.id})">Editar</button>
+          <button class="btn-ghost" onclick="deleteUser(${u.id})">Eliminar</button>
+        </td>
+      </tr>`;
+    }
+  }
+  html+='</tbody></table><div id="editPanel"></div>';
+  $('#usuariosTable').innerHTML = html;
+}
+
+function deleteUser(id){
+  let arr = load();
+  arr = arr.filter(u => u.id !== id);
+  save(arr);
+  toast('Usuario eliminado','ok');
+  renderUsuarios();
+}
+
+function editUser(id){
+  const arr = load();
+  const u = arr.find(x=>x.id===id); if(!u) return;
+  $('#editPanel').innerHTML = `
+    <div class="edit-panel">
+      <h3>Editar usuario</h3>
+      <div class="form-group"><label>Email</label><input id="editEmail" value="${escapeHtml(u.email)}"></div>
+      <div class="form-group"><label>Usuario</label><input id="editUsername" value="${escapeHtml(u.username)}"></div>
+      <div class="form-group"><label>Nueva contraseña</label><input id="editPass" type="password"></div>
+      <button class="btn" onclick="saveEdit(${u.id})">Guardar cambios</button>
+    </div>`;
+}
+
+function saveEdit(id){
+  const newEmail = $('#editEmail').value.trim();
+  const newName = $('#editUsername').value.trim();
+  const newPass = $('#editPass').value.trim();
+  if(!newEmail || !newName){ toast('Completa email y usuario','error'); return; }
+  const arr = load();
+  const i = arr.findIndex(u => u.id === id); if(i<0) return;
+  arr[i].email = newEmail; arr[i].username = newName; if(newPass) arr[i].password = newPass;
+  save(arr);
+  toast('Usuario actualizado', 'ok');
+  $('#editPanel').innerHTML='';
+  renderUsuarios();
+}
+
+function escapeHtml(str){ return (str||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&lt;','"':'&quot;',"'":'&#039;'}[m])); }
+
+/* ---------- auto session ---------- */
+const cu = currentUser();
+if(cu) showDashboard();
+</script>
+</body>
+</html>
